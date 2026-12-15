@@ -16,7 +16,7 @@ export async function start(guest, output, distro, manual) {
   }
   const launch = async binary => {
     const tty = await guest.spawn('/bin/sh', ['-c', 'exec chroot /ros /bin/bash -c "$1"', 'sh', `
-      source /opt/ros/${distro}/setup.bash
+      source /tmp/playground.bash
       export LANG=C.UTF-8 QT_QPA_PLATFORM=linuxfb QT_QPA_FB_DISABLE_INPUT=1 QT_QPA_FONTDIR=/usr/share/fonts/truetype/dejavu
       exec /opt/ros/${distro}/lib/turtlesim/${binary}
     `]);

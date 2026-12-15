@@ -29,7 +29,7 @@ export async function desktop(guest, canvas, distro) {
     const tty = await guest.spawn('/bin/sh', ['-c', `
       export TERM=xterm-256color LANG=C.UTF-8 HOME=/root PS1='${distro}:${i + 1} $ '
       export QT_QPA_PLATFORM=linuxfb QT_QPA_FB_DISABLE_INPUT=1 QT_QPA_FONTDIR=/usr/share/fonts/truetype/dejavu
-      exec chroot /ros /bin/bash --rcfile /opt/ros/${distro}/setup.bash -i
+      exec chroot /ros /bin/bash --rcfile /tmp/playground.bash -i
     `], { cols: term.cols, rows: term.rows });
     const keyboard = term.onData(text => tty.write(text).catch(error => term.writeln(String(error))));
     tty.output.pipeTo(new WritableStream({
