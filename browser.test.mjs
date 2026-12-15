@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import test from 'node:test';
 import { playground } from './server.mjs';
 
@@ -72,6 +72,12 @@ async function exercise(send, origin, report) {
   const { targetId } = await send('Target.createTarget', { url: 'about:blank' });
   const { sessionId } = await send('Target.attachToTarget', { targetId, flatten: true });
   await send('Page.enable', {}, sessionId);
+  const capture = !repeat && distro.endsWith('desktop') && process.env.DESKTOP_PNG;
+  if (capture) {
+    await send('Emulation.setDeviceMetricsOverride', {
+      width: 1200, height: 900, deviceScaleFactor: 1, mobile: false,
+    }, sessionId);
+  }
   const start = performance.now();
   await send('Page.navigate', { url: `${origin}/${distro}${process.env.FULL_TAR ? '#tar' : ''}` }, sessionId);
   async function evaluate(expression) {
@@ -128,6 +134,11 @@ async function exercise(send, origin, report) {
         await send('Input.dispatchKeyEvent', { type, key: 'ArrowUp', code: 'ArrowUp', windowsVirtualKeyCode: 38 }, sessionId);
       }
       await delay(500);
+      if (capture && i === 1) {
+        // Show movement before the turtle hits the edge of the canvas.
+        const { data } = await send('Page.captureScreenshot', { format: 'png' }, sessionId);
+        await writeFile(capture, Buffer.from(data, 'base64'), { flag: 'wx' });
+      }
     }
     const after = await screen();
     assert.ok(after.blue > 150000 && before.png !== after.png && !after.log.includes('ended:'), after.log);
@@ -135,6 +146,7 @@ async function exercise(send, origin, report) {
     assert.match(after.log, /Reading from keyboard/);
     console.log(after.blue, 'blue pixels after ArrowUp, frame changed');
     report('movement verified', performance.now() - start);
+
     await send('Target.closeTarget', { targetId });
     return;
   }
