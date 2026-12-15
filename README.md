@@ -6,6 +6,8 @@ Start with `/` for Linux alone, `/turtlesim` to drive the turtle immediately aft
 
 ![Lyrical turtlesim with two guest terminals in Chrome](docs/images/lyrical-desktop.png)
 
+Turtle in the screenshot: [Jazzy Jalisco](https://raw.githubusercontent.com/ros-infrastructure/artwork/master/distributions/jazzy/JazzyJalisco_turtlesim_icon.png), shown rotated in turtlesim. [ROS distribution illustrations by Joshua Ellingson](https://www.ros.org/blog/media/); [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/), not MIT. See [image credit and reuse limits](docs/redistribution.md#readme-screenshot).
+
 [Five-run benchmarks and raw data](docs/benchmarks/0001-initial-poc.md) · [Reproduce the measurements](docs/benchmarks/README.md)
 
 ## Run locally
