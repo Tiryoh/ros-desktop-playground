@@ -4,6 +4,10 @@ Run ARM64 Linux and ROS 2 inside Chrome using [unkernel](https://github.com/pith
 
 Start with `/` for Linux alone, `/turtlesim` to drive the turtle immediately after startup, or `/desktop` to launch both ROS nodes yourself. **Only `/` works without preparing guest data.** See [how it works](docs/architecture.md) and [preliminary transfer measurements](docs/mvp.md).
 
+![Lyrical turtlesim with two guest terminals in Chrome](docs/images/lyrical-desktop.png)
+
+[Five-run benchmarks and raw data](docs/benchmarks/0001-initial-poc.md) · [Reproduce the measurements](docs/benchmarks/README.md)
+
 ## Run locally
 
 Use Node.js 26 and a recent desktop Chrome. From the repository root:
