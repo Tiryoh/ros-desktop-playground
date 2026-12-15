@@ -1,0 +1,18 @@
+body:has(.desktop) { max-width: 1100px; margin: 0 auto; }
+.desktop {
+  display: grid;
+  grid-template-columns: minmax(0, 500px) minmax(0, 1fr);
+  gap: 1rem;
+  align-items: center;
+}
+.desktop > canvas { grid-row: span 2; width: 100%; background: #08131a; }
+.desktop > section { border: 1px solid #405462; background: #08131a; min-width: 0; }
+.desktop > section:focus-within { border-color: #82ecd1; }
+.desktop header { padding: .6rem; font: 14px monospace; background: #1d3543; }
+.desktop section:focus-within header { color: #82ecd1; }
+.desktop section > div { overflow-x: auto; padding: .5rem; }
+.desktop ~ pre { min-height: auto; font-size: .85rem; }
+@media (max-width: 1050px) {
+  .desktop { grid-template-columns: minmax(0, 1fr); }
+  .desktop > canvas { width: min(100%, 500px); justify-self: center; }
+}

@@ -1,0 +1,70 @@
+{
+  "commit": "7c9f703aedcf411f04dbc1feaf577aadcf7cf310",
+  "node": "v24.24.0",
+  "chrome": "Google Chrome 155.0.8059.39",
+  "platform": "linux 7.0.0-38-generic x64",
+  "cpu": "Intel(R) Core(TM) i7-8650U CPU @ 1.90GHz",
+  "logicalCPUs": 8,
+  "memoryBytes": 24929054720,
+  "route": "jazzy-desktop",
+  "pair": 1,
+  "started": "2026-12-15T13:41:49.927Z",
+  "status": 0,
+  "passed": true,
+  "samples": [
+    {
+      "distro": "jazzy-desktop",
+      "visit": "cold",
+      "stage": "shell",
+      "ms": 2577,
+      "httpBytes": 29279561,
+      "chunks": 300,
+      "tar": false
+    },
+    {
+      "distro": "jazzy-desktop",
+      "visit": "cold",
+      "stage": "controls",
+      "ms": 22924,
+      "httpBytes": 58138335,
+      "chunks": 634,
+      "tar": false
+    },
+    {
+      "distro": "jazzy-desktop",
+      "visit": "cold",
+      "stage": "movement verified",
+      "ms": 29020,
+      "httpBytes": 58138335,
+      "chunks": 634,
+      "tar": false
+    },
+    {
+      "distro": "jazzy-desktop",
+      "visit": "repeat",
+      "stage": "shell",
+      "ms": 2183,
+      "httpBytes": 3672,
+      "chunks": 0,
+      "tar": false
+    },
+    {
+      "distro": "jazzy-desktop",
+      "visit": "repeat",
+      "stage": "controls",
+      "ms": 22490,
+      "httpBytes": 3672,
+      "chunks": 0,
+      "tar": false
+    },
+    {
+      "distro": "jazzy-desktop",
+      "visit": "repeat",
+      "stage": "movement verified",
+      "ms": 28592,
+      "httpBytes": 3672,
+      "chunks": 0,
+      "tar": false
+    }
+  ]
+}

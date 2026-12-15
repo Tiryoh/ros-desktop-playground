@@ -12,7 +12,7 @@ Exception: trivial fixes such as typos do not require an issue.
 
 ## Development Setup
 
-Use Git and prek. Run `prek install` from the repository root after cloning to enable the commit message check. No application build is available yet.
+Use Git and prek. Run `prek install` from the repository root after cloning to enable the commit message check. See the [README](README.md#run-locally) for setup, image builds and tests.
 
 ```bash
 git clone https://github.com/Tiryoh/ros-desktop-playground.git
@@ -51,7 +51,7 @@ Contributors may be credited in the README at the maintainer's discretion.
 
 ## 開発環境のセットアップ
 
-Git と prek を使用します。クローン後、リポジトリのルートで `prek install` を実行し、コミットメッセージのチェックを有効にしてください。アプリのビルド手順はまだありません。
+Git と prek を使用します。クローン後、リポジトリのルートで `prek install` を実行し、コミットメッセージのチェックを有効にしてください。セットアップ、イメージ生成、テストは [README](README.md#run-locally) を参照してください。
 
 ```bash
 git clone https://github.com/Tiryoh/ros-desktop-playground.git
