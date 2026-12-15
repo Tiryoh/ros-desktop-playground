@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import test from 'node:test';
+import { gunzipSync } from 'node:zlib';
 import { playground } from './server.mjs';
 
 // Chrome's debugging pipe uses NUL-delimited JSON, with no listening TCP port.
@@ -64,7 +65,48 @@ test(missing ? 'Chrome reports missing SDK' : 'Chrome runs ARM64 Linux commands'
     } finally {
       clearInterval(progress);
     }
-    if (repeat && distro && !process.env.FULL_TAR) assert.ok(!requests.some(path => path.endsWith('.tar')));
+    if (repeat && distro && !missing) {
+      const profile = distro.replace('desktop', 'turtlesim');
+      const tar = process.env.FULL_TAR ? `/${profile}.tar` : null;
+      const hashes = !tar && visit === 'cold'
+        ? JSON.parse(gunzipSync(await readFile(`.images/${profile}.json.gz`))).hashes : [];
+      checkTransfer(requests, visit, hashes, tar);
+    }
+  }
+});
+
+function checkTransfer(requests, visit, hashes, tar) {
+  const chunks = new Set(requests.filter(path => path.startsWith('/chunks/')));
+  if (tar) {
+    assert.ok(requests.includes(tar), `Expected ${tar} on ${visit}`);
+    assert.equal(chunks.size, 0, 'Unexpected blocks in tar baseline');
+    return;
+  }
+  assert.ok(!requests.some(path => path.endsWith('.tar')), 'Unexpected tar fallback');
+  if (visit === 'repeat') return assert.equal(chunks.size, 0, 'Blocks requested on revisit');
+  // Python bundle requests do not count toward coverage of the root archive.
+  const root = new Set(hashes);
+  const fetched = [...root].filter(hash => chunks.has(`/chunks/${hash}`)).length;
+  assert.ok(fetched > 0 && fetched < root.size, `Cold visit requested ${fetched}/${root.size} root blocks`);
+}
+
+test('indexed visits fetch a subset of root blocks once', () => {
+  const hashes = ['a', 'a', 'b'];
+  const cold = paths => checkTransfer(paths, 'cold', hashes, null);
+  cold(['/chunks/a', '/chunks/a', '/chunks/python']);
+  assert.throws(() => cold(['/chunks/python']), /0\/2 root blocks/);
+  assert.throws(() => cold(['/chunks/a', '/chunks/b']), /2\/2 root blocks/);
+  assert.throws(() => cold(['/chunks/a', '/guest.tar']), /tar fallback/);
+  checkTransfer([], 'repeat', [], null);
+  assert.throws(() => checkTransfer(['/chunks/python'], 'repeat', [], null), /revisit/);
+});
+
+test('tar baseline requires the archive and no blocks on both visits', () => {
+  for (const visit of ['cold', 'repeat']) {
+    const baseline = paths => checkTransfer(paths, visit, [], '/guest.tar');
+    baseline(['/guest.tar']);
+    assert.throws(() => baseline([]), /Expected/);
+    assert.throws(() => baseline(['/guest.tar', '/chunks/a']), /Unexpected blocks/);
   }
 });
 
