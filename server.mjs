@@ -11,7 +11,7 @@ export function playground() {
     let file;
     if (path === '/') file = 'index.html';
     if (path === '/boot.mjs') file = 'boot.mjs';
-    if (/^\/sdk\/[\w.-]+\.(mjs|wasm)$/.test(path)) {
+    if (/^\/sdk\/(?:_chunks\/)?[\w.-]+\.(mjs|wasm)$/.test(path)) {
       file = `node_modules/unkernel/dist/${path.slice(5)}`;
     }
     if (file && req.method === 'GET') {

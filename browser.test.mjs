@@ -1,0 +1,74 @@
+import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { once } from 'node:events';
+import { mkdtemp, rm } from 'node:fs/promises';
+import test from 'node:test';
+import { playground } from './server.mjs';
+
+// Chrome's debugging pipe uses NUL-delimited JSON, with no listening TCP port.
+function debuggerPipe(browser) {
+  let id = 0;
+  let buffer = '';
+  const pending = new Map();
+  browser.stdio[4].setEncoding('utf8').on('data', chunk => {
+    const messages = (buffer + chunk).split('\0');
+    buffer = messages.pop();
+    for (const message of messages) {
+      const reply = JSON.parse(message);
+      pending.get(reply.id)?.(reply);
+      pending.delete(reply.id);
+    }
+  });
+  return (method, params, sessionId) => new Promise((resolve, reject) => {
+    pending.set(++id, reply => reply.error ? reject(Error(reply.error.message)) : resolve(reply.result));
+    browser.stdio[3].write(JSON.stringify({ id, method, params, sessionId }) + '\0');
+  });
+}
+
+const missing = process.env.EXPECT_MISSING_SDK === '1';
+test(missing ? 'Chrome reports missing SDK' : 'Chrome runs ARM64 Linux commands', { timeout: 60000 }, async t => {
+  const server = playground().listen(0, '127.0.0.1');
+  t.after(() => server.close());
+  await once(server, 'listening');
+  const profile = await mkdtemp('.chrome-');
+  const browser = spawn(process.env.CHROME || 'google-chrome', [
+    '--headless', '--disable-background-networking', '--no-first-run', '--disable-sync',
+    '--remote-debugging-pipe', `--user-data-dir=${process.cwd()}/${profile}`, 'about:blank',
+  ], { stdio: ['ignore', 'ignore', 'ignore', 'pipe', 'pipe'] });
+  t.after(async () => {
+    if (browser.kill()) await once(browser, 'exit');
+    await rm(profile, { recursive: true, force: true, maxRetries: 3 });
+  });
+  await once(browser, 'spawn');
+  const send = debuggerPipe(browser);
+  const { targetId } = await send('Target.createTarget', { url: 'about:blank' });
+  const { sessionId } = await send('Target.attachToTarget', { targetId, flatten: true });
+  await send('Page.enable', {}, sessionId);
+  const origin = `http://127.0.0.1:${server.address().port}`;
+  await send('Page.navigate', { url: origin }, sessionId);
+  async function evaluate(expression) {
+    const reply = await send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true }, sessionId);
+    assert.ok(!reply.exceptionDetails, reply.exceptionDetails?.exception?.description);
+    return reply.result.value;
+  }
+  const status = await evaluate(`(async () => {
+    while (!document.querySelector('#status') || document.querySelector('#status').textContent.startsWith('Booting')) {
+      await new Promise(resolve => setTimeout(resolve, 50));
+    }
+    return document.querySelector('#status').textContent;
+  })()`);
+  const output = await evaluate(`document.querySelector('pre').textContent`);
+  assert.equal(await evaluate('crossOriginIsolated'), true);
+  assert.equal(status, missing ? 'Boot failed' : 'Guest ready', output);
+  if (missing) return assert.match(output, /web\.mjs/);
+  assert.match(output, /^Linux .+ aarch64/m);
+  console.log(output.trim());
+  const result = await evaluate(`(async () => {
+    const input = document.querySelector('input');
+    input.value = 'cat /proc/sys/kernel/ostype';
+    input.form.requestSubmit();
+    while (input.disabled) await new Promise(resolve => setTimeout(resolve, 50));
+    return document.querySelector('pre').textContent;
+  })()`);
+  assert.match(result, /^Linux$/m);
+});

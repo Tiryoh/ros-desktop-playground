@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ROS Desktop Playground</title>
+<style>
+  body { margin: 6vh auto; padding: 1rem; max-width: 56rem; background: #10202a; color: #edf7fc; font: 1rem system-ui }
+  pre, input { background: #08131a; color: #82ecd1; padding: 1rem; font: 1rem monospace; border: none }
+  pre { min-height: 12rem; white-space: pre-wrap; overflow-wrap: anywhere }
+  input { width: 100%; box-sizing: border-box }
+</style>
+<h1>ROS Desktop Playground</h1>
+<p id="status" role="status">Booting Linux…</p>
+<pre id="output"></pre>
+<form><label>Run in a fresh guest shell<input disabled autocomplete="off" placeholder="uname -a"></label></form>
+<script type="module" src="/boot.mjs"></script>
+</html>
