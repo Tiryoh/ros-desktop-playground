@@ -1,0 +1,70 @@
+{
+  "commit": "7c9f703aedcf411f04dbc1feaf577aadcf7cf310",
+  "node": "v24.24.0",
+  "chrome": "Google Chrome 155.0.8059.39",
+  "platform": "linux 7.0.0-38-generic x64",
+  "cpu": "Intel(R) Core(TM) i7-8650U CPU @ 1.90GHz",
+  "logicalCPUs": 8,
+  "memoryBytes": 24929054720,
+  "route": "jazzy-turtlesim",
+  "pair": 3,
+  "started": "2026-12-15T13:49:31.158Z",
+  "status": 0,
+  "passed": true,
+  "samples": [
+    {
+      "distro": "jazzy-turtlesim",
+      "visit": "cold",
+      "stage": "shell",
+      "ms": 1075,
+      "httpBytes": 8594382,
+      "chunks": 20,
+      "tar": false
+    },
+    {
+      "distro": "jazzy-turtlesim",
+      "visit": "cold",
+      "stage": "controls",
+      "ms": 5155,
+      "httpBytes": 34292817,
+      "chunks": 320,
+      "tar": false
+    },
+    {
+      "distro": "jazzy-turtlesim",
+      "visit": "cold",
+      "stage": "movement verified",
+      "ms": 11251,
+      "httpBytes": 34292817,
+      "chunks": 320,
+      "tar": false
+    },
+    {
+      "distro": "jazzy-turtlesim",
+      "visit": "repeat",
+      "stage": "shell",
+      "ms": 795,
+      "httpBytes": 2448,
+      "chunks": 0,
+      "tar": false
+    },
+    {
+      "distro": "jazzy-turtlesim",
+      "visit": "repeat",
+      "stage": "controls",
+      "ms": 4856,
+      "httpBytes": 2448,
+      "chunks": 0,
+      "tar": false
+    },
+    {
+      "distro": "jazzy-turtlesim",
+      "visit": "repeat",
+      "stage": "movement verified",
+      "ms": 10989,
+      "httpBytes": 2448,
+      "chunks": 0,
+      "tar": false
+    }
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "commit": "7c9f703aedcf411f04dbc1feaf577aadcf7cf310",
+  "node": "v24.24.0",
+  "chrome": "Google Chrome 155.0.8059.39",
+  "platform": "linux 7.0.0-38-generic x64",
+  "cpu": "Intel(R) Core(TM) i7-8650U CPU @ 1.90GHz",
+  "logicalCPUs": 8,
+  "memoryBytes": 24929054720,
+  "route": "desktop#tar",
+  "pair": 5,
+  "started": "2026-12-15T13:31:35.852Z",
+  "status": 0,
+  "passed": true,
+  "samples": [
+    {
+      "distro": "desktop",
+      "visit": "cold",
+      "stage": "shell",
+      "ms": 21807,
+      "httpBytes": 714550259,
+      "chunks": 0,
+      "tar": true
+    },
+    {
+      "distro": "desktop",
+      "visit": "cold",
+      "stage": "controls",
+      "ms": 54603,
+      "httpBytes": 714550259,
+      "chunks": 0,
+      "tar": true
+    },
+    {
+      "distro": "desktop",
+      "visit": "cold",
+      "stage": "movement verified",
+      "ms": 60662,
+      "httpBytes": 714550259,
+      "chunks": 0,
+      "tar": true
+    },
+    {
+      "distro": "desktop",
+      "visit": "repeat",
+      "stage": "shell",
+      "ms": 20906,
+      "httpBytes": 708483290,
+      "chunks": 0,
+      "tar": true
+    },
+    {
+      "distro": "desktop",
+      "visit": "repeat",
+      "stage": "controls",
+      "ms": 53599,
+      "httpBytes": 708483290,
+      "chunks": 0,
+      "tar": true
+    },
+    {
+      "distro": "desktop",
+      "visit": "repeat",
+      "stage": "movement verified",
+      "ms": 59718,
+      "httpBytes": 708483290,
+      "chunks": 0,
+      "tar": true
+    }
+  ]
+}
