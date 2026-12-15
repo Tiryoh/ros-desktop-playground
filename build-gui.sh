@@ -17,3 +17,4 @@ target=.images/${prefix}turtlesim.tar
 cp ".images/$distro.tar" "$target.part"
 tar --concatenate -f "$target.part" ".images/${prefix}gui.tar"
 mv "$target.part" "$target"
+python3 pack.py "$target"

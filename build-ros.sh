@@ -14,3 +14,4 @@ archive=.images/$distro.tar
 docker export -o "$archive.part" "$container"
 tar -tf "$archive.part" "opt/ros/$distro/setup.bash" "opt/ros/$distro/bin/ros2"
 mv "$archive.part" "$archive"
+python3 pack.py "$archive"

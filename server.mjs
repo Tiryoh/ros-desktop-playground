@@ -1,6 +1,8 @@
 import { readFile } from 'node:fs/promises';
 import { createReadStream } from 'node:fs';
 import { createServer } from 'node:http';
+import { createHash } from 'node:crypto';
+import { gzipSync } from 'node:zlib';
 
 const types = { html: 'text/html', mjs: 'text/javascript', wasm: 'application/wasm', css: 'text/css' };
 
@@ -10,6 +12,11 @@ export function playground() {
     res.setHeader('Cross-Origin-Embedder-Policy', 'require-corp');
     const path = req.url;
     let file;
+    const chunk = /^\/chunks\/[a-f0-9]{64}$/.test(path);
+    const index = /^\/(lyrical|jazzy|turtlesim|jazzy-turtlesim)\.json$/.test(path);
+    if (chunk) file = `.images${path}`;
+    if (index) file = `.images${path}.gz`;
+    if (path === '/archive.mjs') file = 'archive.mjs';
     if (path === '/' || /^\/(lyrical|jazzy|(?:jazzy-)?(?:turtlesim|desktop))$/.test(path)) file = 'index.html';
     if (path === '/xterm.mjs') file = 'node_modules/@xterm/xterm/lib/xterm.mjs';
     if (path === '/xterm.css') file = 'node_modules/@xterm/xterm/css/xterm.css';
@@ -27,8 +34,14 @@ export function playground() {
     if (file && req.method === 'GET') {
       try {
         const data = await readFile(new URL(file, import.meta.url));
-        res.writeHead(200, { 'Content-Type': types[file.split('.').at(-1)] });
-        return res.end(data);
+        const tag = `"${createHash('sha256').update(data).digest('hex')}"`;
+        res.setHeader('Cache-Control', chunk ? 'private, max-age=31536000, immutable' : 'private, no-cache');
+        res.setHeader('ETag', tag);
+        if (req.headers['if-none-match'] === tag) return res.writeHead(304).end();
+        const type = chunk ? 'application/octet-stream' : index ? 'application/json' : types[file.split('.').at(-1)];
+        const body = chunk || index ? data : gzipSync(data, { level: 2 });
+        res.writeHead(200, { 'Content-Type': type, 'Content-Encoding': 'gzip', 'Content-Length': body.length });
+        return res.end(body);
       } catch (error) {
         if (error.code !== 'ENOENT') return res.writeHead(500).end();
       }

@@ -53,7 +53,8 @@ export function archiveFs({ entries, hashes, size }, fetchBlock = download) {
   };
 }
 
-async function download(hash) {
+export async function download(hash) {
+  if (!/^[a-f0-9]{64}$/.test(hash)) throw Error('Invalid block hash');
   const response = await fetch(`/chunks/${hash}`);
   if (!response.ok) throw Error(`Missing block ${hash}`);
   return new Uint8Array(await response.arrayBuffer());
