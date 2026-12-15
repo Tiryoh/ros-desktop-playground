@@ -1,0 +1,32 @@
+import { readFile } from 'node:fs/promises';
+import { createServer } from 'node:http';
+
+const types = { html: 'text/html', mjs: 'text/javascript', wasm: 'application/wasm' };
+
+export function playground() {
+  return createServer(async (req, res) => {
+    res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
+    res.setHeader('Cross-Origin-Embedder-Policy', 'require-corp');
+    const path = req.url;
+    let file;
+    if (path === '/') file = 'index.html';
+    if (path === '/boot.mjs') file = 'boot.mjs';
+    if (/^\/sdk\/[\w.-]+\.(mjs|wasm)$/.test(path)) {
+      file = `node_modules/unkernel/dist/${path.slice(5)}`;
+    }
+    if (file && req.method === 'GET') {
+      try {
+        const data = await readFile(new URL(file, import.meta.url));
+        res.writeHead(200, { 'Content-Type': types[file.split('.').at(-1)] });
+        return res.end(data);
+      } catch (error) {
+        if (error.code !== 'ENOENT') return res.writeHead(500).end();
+      }
+    }
+    res.writeHead(404).end();
+  });
+}
+
+if (import.meta.main) {
+  playground().listen(8080, '127.0.0.1', () => console.log('http://127.0.0.1:8080/'));
+}
