@@ -1,0 +1,8 @@
+{
+  "name": "ros-desktop-playground",
+  "private": true,
+  "scripts": { "start": "node server.mjs", "test": "node --test" },
+  "dependencies": {
+    "unkernel": "0.3.0-261211-8c60aa6"
+  }
+}
