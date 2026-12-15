@@ -26,7 +26,8 @@ function debuggerPipe(browser) {
 }
 
 const missing = process.env.EXPECT_MISSING_SDK === '1';
-test(missing ? 'Chrome reports missing SDK' : 'Chrome runs ARM64 Linux commands', { timeout: 60000 }, async t => {
+const distro = process.env.ROS_TEST || '';
+test(missing ? 'Chrome reports missing SDK' : 'Chrome runs ARM64 Linux commands', { timeout: distro ? 240000 : 60000 }, async t => {
   const server = playground().listen(0, '127.0.0.1');
   t.after(() => server.close());
   await once(server, 'listening');
@@ -45,7 +46,7 @@ test(missing ? 'Chrome reports missing SDK' : 'Chrome runs ARM64 Linux commands'
   const { sessionId } = await send('Target.attachToTarget', { targetId, flatten: true });
   await send('Page.enable', {}, sessionId);
   const origin = `http://127.0.0.1:${server.address().port}`;
-  await send('Page.navigate', { url: origin }, sessionId);
+  await send('Page.navigate', { url: `${origin}/${distro}` }, sessionId);
   async function evaluate(expression) {
     const reply = await send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true }, sessionId);
     assert.ok(!reply.exceptionDetails, reply.exceptionDetails?.exception?.description);
@@ -62,6 +63,7 @@ test(missing ? 'Chrome reports missing SDK' : 'Chrome runs ARM64 Linux commands'
   assert.equal(status, missing ? 'Boot failed' : 'Guest ready', output);
   if (missing) return assert.match(output, /web\.mjs/);
   assert.match(output, /^Linux .+ aarch64/m);
+  if (distro) assert.ok(output.includes(`/opt/ros/${distro}/`));
   console.log(output.trim());
   const result = await evaluate(`(async () => {
     const input = document.querySelector('input');

@@ -4,13 +4,37 @@ const input = document.querySelector('input');
 
 try {
   const { createKernel } = await import('/sdk/web.mjs');
-  const guest = await createKernel();
-  const run = command => guest.exec('/bin/sh', ['-c', command]);
+  const distro = location.pathname.slice(1);
+  const guest = await createKernel(distro ? { memoryMiB: 1792 } : {});
+  let run = command => guest.exec('/bin/sh', ['-c', command]);
+  if (distro) {
+    status.textContent = `Booting ${distro}…`;
+    const image = await fetch(`/${distro}.tar`);
+    if (!image.ok) throw Error(`Build the image: sh build-ros.sh ${distro}`);
+    const unpack = await guest.spawn('/bin/sh', ['-ec', `
+      mkdir /ros
+      tar -xf - -C /ros
+      for dir in proc sys dev; do mount --bind /$dir /ros/$dir; done
+      mount -t tmpfs tmpfs /ros/dev/shm
+      ip link set lo up
+    `], { pty: false });
+    const [, errors, end, transfer] = await Promise.all([
+      unpack.stdout.cancel(), new Response(unpack.stderr).text(), unpack.ended,
+      image.body.pipeTo(unpack.stdin).catch(error => error),
+    ]);
+    if (transfer || end.code !== 0) throw Error(errors || transfer || JSON.stringify(end));
+    run = command => guest.exec('/bin/sh', ['-c',
+      'exec chroot /ros /bin/bash -c "$1"', 'sh',
+      `source /opt/ros/${distro}/setup.bash && ${command}`]);
+    const check = await run('python3 -c "import rclpy; print(rclpy.__file__)"');
+    if (check.exitCode !== 0) throw Error(check.stderr || JSON.stringify(check));
+    output.textContent = check.stdout;
+  }
   const probe = await run('uname -srm');
   if (probe.exitCode !== 0 || !/^Linux .+ aarch64$/.test(probe.stdout.trim())) {
     throw new Error(probe.stderr || probe.stdout || 'ARM64 probe failed');
   }
-  output.textContent = probe.stdout;
+  output.append(probe.stdout);
   status.textContent = 'Guest ready';
   input.disabled = false;
   input.focus();
