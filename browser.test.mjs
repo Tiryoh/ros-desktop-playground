@@ -65,12 +65,18 @@ test(missing ? 'Chrome reports missing SDK' : 'Chrome runs ARM64 Linux commands'
   assert.match(output, /^Linux .+ aarch64/m);
   if (distro) assert.ok(output.includes(`/opt/ros/${distro}/`));
   console.log(output.trim());
-  const result = await evaluate(`(async () => {
+  const command = text => evaluate(`(async () => {
     const input = document.querySelector('input');
-    input.value = 'cat /proc/sys/kernel/ostype';
+    input.value = ${JSON.stringify(text)};
     input.form.requestSubmit();
     while (input.disabled) await new Promise(resolve => setTimeout(resolve, 50));
     return document.querySelector('pre').textContent;
   })()`);
-  assert.match(result, /^Linux$/m);
+  assert.match(await command('cat /proc/sys/kernel/ostype'), /^Linux$/m);
+  if (distro) {
+    const message = `hello-${crypto.randomUUID()}`;
+    const result = await command(`export RMW_IMPLEMENTATION=rmw_fastrtps_cpp; timeout 90 ros2 topic echo --once /chatter std_msgs/msg/String & listener=$!; timeout 90 ros2 topic pub --once -w 1 /chatter std_msgs/msg/String '{data: ${message}}'; wait "$listener"`);
+    assert.ok(result.split('\n').includes(`data: ${message}`), result);
+    console.log(`DDS listener received: ${message}`);
+  }
 });
