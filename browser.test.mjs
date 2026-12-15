@@ -27,7 +27,8 @@ function debuggerPipe(browser) {
 
 const missing = process.env.EXPECT_MISSING_SDK === '1';
 const distro = process.env.ROS_TEST || '';
-test(missing ? 'Chrome reports missing SDK' : 'Chrome runs ARM64 Linux commands', { timeout: distro ? 240000 : 60000 }, async t => {
+const repeat = process.env.MEASURE === '1';
+test(missing ? 'Chrome reports missing SDK' : 'Chrome runs ARM64 Linux commands', { timeout: repeat ? 600000 : distro ? 240000 : 60000 }, async t => {
   const server = playground().listen(0, '127.0.0.1');
   t.after(() => server.close());
   await once(server, 'listening');
@@ -42,11 +43,37 @@ test(missing ? 'Chrome reports missing SDK' : 'Chrome runs ARM64 Linux commands'
   });
   await once(browser, 'spawn');
   const send = debuggerPipe(browser);
+  const origin = `http://127.0.0.1:${server.address().port}`;
+  const sockets = new Set();
+  server.on('connection', socket => sockets.add(socket));
+  const bytes = () => [...sockets].reduce((sum, socket) => sum + socket.bytesWritten, 0);
+  const requests = [];
+  server.on('request', req => requests.push(req.url));
+  for (const visit of repeat ? ['cold', 'repeat'] : ['cold']) {
+    const start = bytes();
+    requests.length = 0;
+    const report = (stage, ms) => console.log(JSON.stringify({
+      distro, visit, stage, ms: Math.round(ms), httpBytes: bytes() - start,
+      chunks: requests.filter(path => path.startsWith('/chunks/')).length,
+      tar: requests.some(path => path.endsWith('.tar')),
+    }));
+    const clock = performance.now();
+    const progress = setInterval(() => report('in progress', performance.now() - clock), 30000);
+    try {
+      await exercise(send, origin, report);
+    } finally {
+      clearInterval(progress);
+    }
+    if (repeat && distro && !process.env.FULL_TAR) assert.ok(!requests.some(path => path.endsWith('.tar')));
+  }
+});
+
+async function exercise(send, origin, report) {
   const { targetId } = await send('Target.createTarget', { url: 'about:blank' });
   const { sessionId } = await send('Target.attachToTarget', { targetId, flatten: true });
   await send('Page.enable', {}, sessionId);
-  const origin = `http://127.0.0.1:${server.address().port}`;
-  await send('Page.navigate', { url: `${origin}/${distro}` }, sessionId);
+  const start = performance.now();
+  await send('Page.navigate', { url: `${origin}/${distro}${process.env.FULL_TAR ? '#tar' : ''}` }, sessionId);
   async function evaluate(expression) {
     const reply = await send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true }, sessionId);
     assert.ok(!reply.exceptionDetails, reply.exceptionDetails?.exception?.description);
@@ -65,6 +92,7 @@ test(missing ? 'Chrome reports missing SDK' : 'Chrome runs ARM64 Linux commands'
   assert.match(output, /^Linux .+ aarch64/m);
   if (distro) assert.ok(output.includes(`/opt/ros/${distro.startsWith('jazzy') ? 'jazzy' : 'lyrical'}/`));
   console.log(output.trim());
+  report('shell', performance.now() - start);
   const manual = distro.endsWith('desktop');
   if (manual) {
     for (const [i, name] of ['turtlesim_node', 'turtle_teleop_key'].entries()) {
@@ -91,6 +119,8 @@ test(missing ? 'Chrome reports missing SDK' : 'Chrome runs ARM64 Linux commands'
       await delay(1000);
     }
     assert.ok(before.blue > 150000, before.log);
+    assert.match(before.log, /Reading from keyboard/);
+    report('controls', performance.now() - start);
     await delay(3000);
     before = await screen();
     for (let i = 0; i < 6; i++) {
@@ -104,6 +134,8 @@ test(missing ? 'Chrome reports missing SDK' : 'Chrome runs ARM64 Linux commands'
     assert.match(before.log, /Spawning turtle \[turtle1\]/);
     assert.match(after.log, /Reading from keyboard/);
     console.log(after.blue, 'blue pixels after ArrowUp, frame changed');
+    report('movement verified', performance.now() - start);
+    await send('Target.closeTarget', { targetId });
     return;
   }
   const command = text => evaluate(`(async () => {
@@ -116,8 +148,10 @@ test(missing ? 'Chrome reports missing SDK' : 'Chrome runs ARM64 Linux commands'
   assert.match(await command('cat /proc/sys/kernel/ostype'), /^Linux$/m);
   if (distro) {
     const message = `hello-${crypto.randomUUID()}`;
-    const result = await command(`export RMW_IMPLEMENTATION=rmw_fastrtps_cpp; timeout 90 ros2 topic echo --once /chatter std_msgs/msg/String & listener=$!; timeout 90 ros2 topic pub --once -w 1 /chatter std_msgs/msg/String '{data: ${message}}'; wait "$listener"`);
+    const result = await command(`export RMW_IMPLEMENTATION=rmw_fastrtps_cpp; timeout 150 ros2 topic echo --once /chatter std_msgs/msg/String & listener=$!; timeout 150 ros2 topic pub --once -w 1 /chatter std_msgs/msg/String '{data: ${message}}'; wait "$listener"`);
     assert.ok(result.split('\n').includes(`data: ${message}`), result);
     console.log(`DDS listener received: ${message}`);
+    report('DDS received', performance.now() - start);
   }
-});
+  await send('Target.closeTarget', { targetId });
+}
