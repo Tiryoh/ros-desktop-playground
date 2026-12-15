@@ -7,7 +7,11 @@
 
 The storage format and numeric thresholds are open. EROFS with HTTP Range is one candidate, not a requirement. Keep a working fallback while evaluating alternatives. An optimization must retain the Linux, DDS and keyboard tests.
 
-## Local measurements
+## Reading the tests
+
+Use the [verification commands](../README.md#verify) for each profile. A shell prompt alone does not prove DDS delivery. The CLI test matches a unique message; the GUI test compares canvas images after keyboard input, not turtle coordinates. Compare `controls` to `controls`, not to `shell` or `movement verified`. Use `FULL_TAR=1` on the same route for a full-transfer baseline.
+
+## Preliminary local measurements
 
 `MEASURE=1 ROS_TEST=<path> npm test` starts Chrome with an empty profile, exercises the page, closes the tab and repeats with the same origin and profile. `httpBytes` is the delta of server socket `bytesWritten`, including HTTP response headers, SDK, Wasm, browser assets and guest data. It excludes requests, TCP/IP overhead and unrelated traffic. A cached response without a server request contributes zero. The `controls` checkpoint waits for both the blue framebuffer and the teleop keyboard prompt, polling once per second from navigation. It includes typing both commands via Chrome on the manual desktop. The test subsequently sends ArrowUp and checks that the frame changed.
 

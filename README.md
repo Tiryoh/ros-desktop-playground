@@ -2,6 +2,8 @@
 
 Run ARM64 Linux and ROS 2 inside Chrome using [unkernel](https://github.com/pithings/unkernel). The local server serves assets, not a remote desktop. Docker is needed to **build** ROS archives, not to run prepared ones.
 
+Start with `/` for Linux alone, `/turtlesim` to drive the turtle immediately after startup, or `/desktop` to launch both ROS nodes yourself. **Only `/` works without preparing guest data.** See [how it works](docs/architecture.md) and [preliminary transfer measurements](docs/mvp.md).
+
 ## Run locally
 
 Use Node.js 26 and a recent desktop Chrome. From the repository root:
@@ -72,6 +74,6 @@ Set `CHROME` to a Chrome executable if `google-chrome` is not on PATH. Tests lau
 
 ## Limits
 
-See [MVP criteria](docs/mvp.md) for required transfer and interaction tests.
+The [MIT license](LICENSE) applies to this project's code, not the complete runtime. See the [redistribution checklist](docs/redistribution.md) before sharing generated files or hosting even the base Linux demo.
 
 ROS runs in a chroot inside the bundled Linux guest, not a full Ubuntu boot. Each ROS page reserves 1792 MiB of guest memory. Indexed boot uses a minimal ROS environment for the pinned images, not every package's setup hook. Source `/opt/ros/$ROS_DISTRO/setup.bash` if additional hooks are required. No host ROS networking or guest persistence is configured. Do not expose the development server publicly. Rolling and Noetic are not implemented.
