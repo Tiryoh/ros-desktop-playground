@@ -10,14 +10,14 @@ export function playground() {
     res.setHeader('Cross-Origin-Embedder-Policy', 'require-corp');
     const path = req.url;
     let file;
-    if (path === '/' || /^\/(lyrical|jazzy)$/.test(path)) file = 'index.html';
-    if (req.method === 'GET' && /^\/(lyrical|jazzy)\.tar$/.test(path)) {
+    if (path === '/' || /^\/(lyrical|jazzy|turtlesim)$/.test(path)) file = 'index.html';
+    if (req.method === 'GET' && /^\/(lyrical|jazzy|turtlesim)\.tar$/.test(path)) {
       const archive = createReadStream(new URL(`.images${path}`, import.meta.url));
       archive.on('error', () => res.headersSent ? res.destroy() : res.writeHead(404).end());
       res.on('close', () => archive.destroy());
       return archive.pipe(res);
     }
-    if (path === '/boot.mjs') file = 'boot.mjs';
+    if (path === '/boot.mjs' || path === '/gui.mjs') file = path.slice(1);
     if (/^\/sdk\/(?:_chunks\/)?[\w.-]+\.(mjs|wasm)$/.test(path)) {
       file = `node_modules/unkernel/dist/${path.slice(5)}`;
     }

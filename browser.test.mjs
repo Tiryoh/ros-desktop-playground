@@ -63,8 +63,39 @@ test(missing ? 'Chrome reports missing SDK' : 'Chrome runs ARM64 Linux commands'
   assert.equal(status, missing ? 'Boot failed' : 'Guest ready', output);
   if (missing) return assert.match(output, /web\.mjs/);
   assert.match(output, /^Linux .+ aarch64/m);
-  if (distro) assert.ok(output.includes(`/opt/ros/${distro}/`));
+  if (distro) assert.ok(output.includes(`/opt/ros/${distro === 'turtlesim' ? 'lyrical' : distro}/`));
   console.log(output.trim());
+  if (distro === 'turtlesim') {
+    const screen = () => evaluate(`(() => {
+      const canvas = document.querySelector('canvas');
+      const pixels = canvas.getContext('2d').getImageData(0,0,500,500).data;
+      let blue = 0;
+      for (let i = 0; i < pixels.length; i += 4) if (pixels[i+2] > pixels[i]+60) blue++;
+      return { blue, png: canvas.toDataURL(), log: document.querySelector('pre').textContent };
+    })()`);
+    const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
+    let before;
+    for (let i = 0; i < 90; i++) {
+      before = await screen();
+      if (before.blue > 150000 || before.log.includes('ended:')) break;
+      await delay(1000);
+    }
+    assert.ok(before.blue > 150000, before.log);
+    await delay(3000);
+    before = await screen();
+    for (let i = 0; i < 6; i++) {
+      for (const type of ['keyDown', 'keyUp']) {
+        await send('Input.dispatchKeyEvent', { type, key: 'ArrowUp', code: 'ArrowUp', windowsVirtualKeyCode: 38 }, sessionId);
+      }
+      await delay(500);
+    }
+    const after = await screen();
+    assert.ok(after.blue > 150000 && before.png !== after.png && !after.log.includes('ended:'), after.log);
+    assert.match(after.log, /Spawning turtle \[turtle1\]/);
+    assert.match(after.log, /Reading from keyboard/);
+    console.log(after.blue, 'blue pixels after ArrowUp, frame changed');
+    return;
+  }
   const command = text => evaluate(`(async () => {
     const input = document.querySelector('input');
     input.value = ${JSON.stringify(text)};

@@ -4,13 +4,17 @@ const input = document.querySelector('input');
 
 try {
   const { createKernel } = await import('/sdk/web.mjs');
-  const distro = location.pathname.slice(1);
-  const guest = await createKernel(distro ? { memoryMiB: 1792 } : {});
+  const profile = location.pathname.slice(1);
+  const gui = profile === 'turtlesim';
+  const distro = gui ? 'lyrical' : profile;
+  const guest = await createKernel(distro ? {
+    memoryMiB: 1792, display: gui && { width: 500, height: 500 },
+  } : {});
   let run = command => guest.exec('/bin/sh', ['-c', command]);
   if (distro) {
     status.textContent = `Booting ${distro}…`;
-    const image = await fetch(`/${distro}.tar`);
-    if (!image.ok) throw Error(`Build the image: sh build-ros.sh ${distro}`);
+    const image = await fetch(`/${profile}.tar`);
+    if (!image.ok) throw Error(`Missing ${profile}.tar`);
     const unpack = await guest.spawn('/bin/sh', ['-ec', `
       mkdir /ros
       tar -xf - -C /ros
@@ -35,9 +39,13 @@ try {
     throw new Error(probe.stderr || probe.stdout || 'ARM64 probe failed');
   }
   output.append(probe.stdout);
+  if (gui) {
+    const { start } = await import('/gui.mjs');
+    await start(guest, output);
+  }
   status.textContent = 'Guest ready';
   input.disabled = false;
-  input.focus();
+  if (!gui) input.focus();
   input.form.onsubmit = async event => {
     event.preventDefault();
     const command = input.value;
