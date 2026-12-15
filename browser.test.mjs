@@ -65,19 +65,29 @@ test(missing ? 'Chrome reports missing SDK' : 'Chrome runs ARM64 Linux commands'
   assert.match(output, /^Linux .+ aarch64/m);
   if (distro) assert.ok(output.includes(`/opt/ros/${distro.startsWith('jazzy') ? 'jazzy' : 'lyrical'}/`));
   console.log(output.trim());
-  if (distro.endsWith('turtlesim')) {
+  const manual = distro.endsWith('desktop');
+  if (manual) {
+    for (const [i, name] of ['turtlesim_node', 'turtle_teleop_key'].entries()) {
+      await evaluate(`document.querySelectorAll('.xterm-helper-textarea')[${i}].focus()`);
+      await send('Input.insertText', { text: `ros2 run turtlesim ${name}` }, sessionId);
+      await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 }, sessionId);
+      await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 }, sessionId);
+    }
+  }
+  if (manual || distro.endsWith('turtlesim')) {
     const screen = () => evaluate(`(() => {
       const canvas = document.querySelector('canvas');
       const pixels = canvas.getContext('2d').getImageData(0,0,500,500).data;
       let blue = 0;
       for (let i = 0; i < pixels.length; i += 4) if (pixels[i+2] > pixels[i]+60) blue++;
-      return { blue, png: canvas.toDataURL(), log: document.querySelector('pre').textContent };
+      const log = [...document.querySelectorAll('pre, .xterm-rows')].map(el => el.textContent).join(' ').replaceAll('\\u00a0', ' ');
+      return { blue, png: canvas.toDataURL(), log };
     })()`);
     const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
     let before;
     for (let i = 0; i < 90; i++) {
       before = await screen();
-      if (before.blue > 150000 || before.log.includes('ended:')) break;
+      if ((before.blue > 150000 && before.log.includes('Reading from keyboard')) || before.log.includes('ended:')) break;
       await delay(1000);
     }
     assert.ok(before.blue > 150000, before.log);
@@ -91,7 +101,7 @@ test(missing ? 'Chrome reports missing SDK' : 'Chrome runs ARM64 Linux commands'
     }
     const after = await screen();
     assert.ok(after.blue > 150000 && before.png !== after.png && !after.log.includes('ended:'), after.log);
-    assert.match(after.log, /Spawning turtle \[turtle1\]/);
+    assert.match(before.log, /Spawning turtle \[turtle1\]/);
     assert.match(after.log, /Reading from keyboard/);
     console.log(after.blue, 'blue pixels after ArrowUp, frame changed');
     return;

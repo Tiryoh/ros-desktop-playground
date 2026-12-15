@@ -4,7 +4,8 @@ const input = document.querySelector('input');
 
 try {
   const { createKernel } = await import('/sdk/web.mjs');
-  const profile = location.pathname.slice(1);
+  const manual = location.pathname.endsWith('desktop');
+  const profile = location.pathname.slice(1).replace('desktop', 'turtlesim');
   const gui = profile.endsWith('turtlesim');
   const distro = profile === 'turtlesim' ? 'lyrical' : profile.split('-')[0];
   const guest = await createKernel(distro ? {
@@ -41,7 +42,8 @@ try {
   output.append(probe.stdout);
   if (gui) {
     const { start } = await import('/gui.mjs');
-    await start(guest, output, distro);
+    await start(guest, output, distro, manual);
+    if (manual) input.form.hidden = true;
   }
   status.textContent = 'Guest ready';
   input.disabled = false;

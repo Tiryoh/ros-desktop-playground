@@ -1,4 +1,4 @@
-export async function start(guest, output, distro) {
+export async function start(guest, output, distro, manual) {
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = 500;
   canvas.tabIndex = 0;
@@ -6,6 +6,14 @@ export async function start(guest, output, distro) {
   canvas.setAttribute('aria-label', 'Turtlesim — use arrow keys to drive');
   output.before(canvas);
   const context = canvas.getContext('2d');
+  setInterval(() => {
+    const frame = guest.frame();
+    if (frame) context.putImageData(new ImageData(frame.data, frame.width, frame.height), 0, 0);
+  }, 50);
+  if (manual) {
+    const { desktop } = await import('/desktop.mjs');
+    return desktop(guest, canvas, distro);
+  }
   const launch = async binary => {
     const tty = await guest.spawn('/bin/sh', ['-c', 'exec chroot /ros /bin/bash -c "$1"', 'sh', `
       source /opt/ros/${distro}/setup.bash
@@ -27,8 +35,4 @@ export async function start(guest, output, distro) {
   };
   canvas.focus();
   output.append('Focus the display and use the arrow keys.\n');
-  setInterval(() => {
-    const frame = guest.frame();
-    if (frame) context.putImageData(new ImageData(frame.data, frame.width, frame.height), 0, 0);
-  }, 50);
 }

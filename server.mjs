@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { createReadStream } from 'node:fs';
 import { createServer } from 'node:http';
 
-const types = { html: 'text/html', mjs: 'text/javascript', wasm: 'application/wasm' };
+const types = { html: 'text/html', mjs: 'text/javascript', wasm: 'application/wasm', css: 'text/css' };
 
 export function playground() {
   return createServer(async (req, res) => {
@@ -10,7 +10,10 @@ export function playground() {
     res.setHeader('Cross-Origin-Embedder-Policy', 'require-corp');
     const path = req.url;
     let file;
-    if (path === '/' || /^\/(lyrical|jazzy|turtlesim|jazzy-turtlesim)$/.test(path)) file = 'index.html';
+    if (path === '/' || /^\/(lyrical|jazzy|(?:jazzy-)?(?:turtlesim|desktop))$/.test(path)) file = 'index.html';
+    if (path === '/xterm.mjs') file = 'node_modules/@xterm/xterm/lib/xterm.mjs';
+    if (path === '/xterm.css') file = 'node_modules/@xterm/xterm/css/xterm.css';
+    if (path === '/desktop.mjs' || path === '/desktop.css') file = path.slice(1);
     if (req.method === 'GET' && /^\/(lyrical|jazzy|turtlesim|jazzy-turtlesim)\.tar$/.test(path)) {
       const archive = createReadStream(new URL(`.images${path}`, import.meta.url));
       archive.on('error', () => res.headersSent ? res.destroy() : res.writeHead(404).end());
