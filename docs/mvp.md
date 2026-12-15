@@ -9,7 +9,9 @@ The storage format and numeric thresholds are open. EROFS with HTTP Range is one
 
 ## Reading the tests
 
-Use the [verification commands](../README.md#verify) for each profile. A shell prompt alone does not prove DDS delivery. The CLI test matches a unique message; the GUI test compares canvas images after keyboard input, not turtle coordinates. Compare `controls` to `controls`, not to `shell` or `movement verified`. Use `FULL_TAR=1` on the same route for a full-transfer baseline.
+Use the [verification commands](../README.md#verify) for each profile. A shell prompt alone does not prove DDS delivery. The CLI test matches a unique message. Compare `controls` to `controls`, not to `shell` or `movement verified`. `controls` measures display and prompt readiness, not when input first works. Three seconds later the GUI test captures a fresh canvas PNG, sends six ArrowUp presses and compares the final PNG. A difference does not establish causality, turtle displacement or input latency.
+
+Use `FULL_TAR=1` on the same route for a full-transfer baseline. The manual desktop commands match, but initialization differs: full extraction and ROS `setup.bash` versus a 9p overlay, Python bundle extraction and direct environment exports. Elapsed time compares complete startup paths, not transfer alone. See the [measurement limits and transfer checks](benchmarks/methodology.md).
 
 ## Preliminary local measurements
 

@@ -2,7 +2,7 @@
 
 2026-12-15 · [Measured revision](https://github.com/Tiryoh/ros-desktop-playground/commit/7c9f703aedcf411f04dbc1feaf577aadcf7cf310) `7c9f703aedcf411f04dbc1feaf577aadcf7cf310`. Application and test code unchanged from `b5ca647c133cb4abd7ecf707110241d62d600f6b`. Used existing generated images, not a clean rebuild. Linux 7.0.0-38-generic x64, Intel Core i7-8650U (8 logical CPUs), Node v24.24.0, headless Google Chrome 155.0.8059.39, IPv4 loopback.
 
-**25 pairs passed, none failed.** Each pair appears on both visit rows. Values are median [minimum–maximum] at `controls`; movement was verified afterward. [Method](methodology.md) · [Raw JSON](results/0001/) · [Reproduce](README.md)
+**25 pairs passed, none failed.** Each pair appears on both visit rows. Values are median [minimum–maximum] at `controls` (blue framebuffer and keyboard prompt). Input began three seconds later; a changed canvas PNG does not prove turtle displacement. The tar and indexed paths also initialize ROS differently, so time differences cannot be attributed to transfer alone. [Method](methodology.md) · [Raw JSON](results/0001/) · [Reproduce](README.md)
 
 | Route | Visit | Passed | Failed | ms | HTTP bytes | Chunk requests |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
