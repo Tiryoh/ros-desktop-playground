@@ -1,4 +1,4 @@
-export async function start(guest, output) {
+export async function start(guest, output, distro) {
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = 500;
   canvas.tabIndex = 0;
@@ -8,9 +8,9 @@ export async function start(guest, output) {
   const context = canvas.getContext('2d');
   const launch = async binary => {
     const tty = await guest.spawn('/bin/sh', ['-c', 'exec chroot /ros /bin/bash -c "$1"', 'sh', `
-      source /opt/ros/lyrical/setup.bash
+      source /opt/ros/${distro}/setup.bash
       export LANG=C.UTF-8 QT_QPA_PLATFORM=linuxfb QT_QPA_FB_DISABLE_INPUT=1 QT_QPA_FONTDIR=/usr/share/fonts/truetype/dejavu
-      exec /opt/ros/lyrical/lib/turtlesim/${binary}
+      exec /opt/ros/${distro}/lib/turtlesim/${binary}
     `]);
     tty.output.pipeThrough(new TextDecoderStream()).pipeTo(new WritableStream({
       write(text) { output.append(text); },

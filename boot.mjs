@@ -5,8 +5,8 @@ const input = document.querySelector('input');
 try {
   const { createKernel } = await import('/sdk/web.mjs');
   const profile = location.pathname.slice(1);
-  const gui = profile === 'turtlesim';
-  const distro = gui ? 'lyrical' : profile;
+  const gui = profile.endsWith('turtlesim');
+  const distro = profile === 'turtlesim' ? 'lyrical' : profile.split('-')[0];
   const guest = await createKernel(distro ? {
     memoryMiB: 1792, display: gui && { width: 500, height: 500 },
   } : {});
@@ -41,7 +41,7 @@ try {
   output.append(probe.stdout);
   if (gui) {
     const { start } = await import('/gui.mjs');
-    await start(guest, output);
+    await start(guest, output, distro);
   }
   status.textContent = 'Guest ready';
   input.disabled = false;

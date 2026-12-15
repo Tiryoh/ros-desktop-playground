@@ -63,9 +63,9 @@ test(missing ? 'Chrome reports missing SDK' : 'Chrome runs ARM64 Linux commands'
   assert.equal(status, missing ? 'Boot failed' : 'Guest ready', output);
   if (missing) return assert.match(output, /web\.mjs/);
   assert.match(output, /^Linux .+ aarch64/m);
-  if (distro) assert.ok(output.includes(`/opt/ros/${distro === 'turtlesim' ? 'lyrical' : distro}/`));
+  if (distro) assert.ok(output.includes(`/opt/ros/${distro.startsWith('jazzy') ? 'jazzy' : 'lyrical'}/`));
   console.log(output.trim());
-  if (distro === 'turtlesim') {
+  if (distro.endsWith('turtlesim')) {
     const screen = () => evaluate(`(() => {
       const canvas = document.querySelector('canvas');
       const pixels = canvas.getContext('2d').getImageData(0,0,500,500).data;

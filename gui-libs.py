@@ -3,22 +3,25 @@ import os
 import posixpath
 import re
 import subprocess
+import sys
 import tarfile
 import tempfile
 
-ros = 'opt/ros/lyrical/'
+distro = sys.argv[1]
+prefix, qt = {'lyrical': ('', 'qt6'), 'jazzy': ('jazzy-', 'qt5')}[distro]
+ros = f'opt/ros/{distro}/'
 lib = 'usr/lib/aarch64-linux-gnu/'
-with tarfile.open('.images/lyrical.tar') as core:
+with tarfile.open(f'.images/{distro}.tar') as core:
     existing = set(core.getnames())
     vendor = {posixpath.basename(path) for path in existing if path.startswith(ros)}
 
-with tarfile.open('.images/desktop.tar') as desktop, tarfile.open('.images/gui.tar', 'w') as gui:
+with tarfile.open(f'.images/{prefix}desktop.tar') as desktop, tarfile.open(f'.images/{prefix}gui.tar', 'w') as gui:
     files = {item.name: item for item in desktop if item.isfile() or item.issym()}
     pending = [name for name in files if name.startswith((
         ros + 'lib/turtlesim/', ros + 'lib/libturtlesim', ros + 'share/turtlesim',
         ros + 'share/ament_index/resource_index/packages/turtlesim',
         'usr/share/fonts/truetype/dejavu/DejaVuSans.ttf', 'etc/fonts/',
-    )) or name.endswith('/qt6/plugins/platforms/libqlinuxfb.so')]
+    )) or name.endswith(f'/{qt}/plugins/platforms/libqlinuxfb.so')]
     added = set()
     while pending:
         name = pending.pop()

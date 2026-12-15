@@ -10,8 +10,8 @@ export function playground() {
     res.setHeader('Cross-Origin-Embedder-Policy', 'require-corp');
     const path = req.url;
     let file;
-    if (path === '/' || /^\/(lyrical|jazzy|turtlesim)$/.test(path)) file = 'index.html';
-    if (req.method === 'GET' && /^\/(lyrical|jazzy|turtlesim)\.tar$/.test(path)) {
+    if (path === '/' || /^\/(lyrical|jazzy|turtlesim|jazzy-turtlesim)$/.test(path)) file = 'index.html';
+    if (req.method === 'GET' && /^\/(lyrical|jazzy|turtlesim|jazzy-turtlesim)\.tar$/.test(path)) {
       const archive = createReadStream(new URL(`.images${path}`, import.meta.url));
       archive.on('error', () => res.headersSent ? res.destroy() : res.writeHead(404).end());
       res.on('close', () => archive.destroy());
